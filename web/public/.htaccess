@@ -1,0 +1,11 @@
+# SPA fallback: qualquer rota que não seja um arquivo/pasta real cai no
+# index.html, senão dar refresh em /dashboard, /produtos etc. vira 404 em
+# hospedagem estática (react-router-dom cuida do roteamento no navegador).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

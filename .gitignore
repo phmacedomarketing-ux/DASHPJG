@@ -1,0 +1,20 @@
+# Node / build (web/.gitignore já cobre isso dentro de web/, mas
+# reforça aqui pra qualquer outro node_modules/dist futuro no repo)
+node_modules
+dist
+dist-ssr
+*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Material de pesquisa/referência (LowTrack, payloads de teste da GREENN)
+# — não é código do DashPJG, fica só local.
+lowtrack*.md
+lowtrack*.html
+lowtrack*.txt
+mais parÂmetros webhook greenn.md
