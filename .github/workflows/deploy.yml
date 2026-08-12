@@ -1,13 +1,22 @@
-name: Build and deploy to Hostinger
+name: Build and publish dist/ for Hostinger
 
+# Builda o app React (web/) e publica o resultado (dist/) na branch
+# "deploy" — substitui o passo manual de "buildar local e commitar o
+# dist/" que era feito antes. A Hostinger continua puxando via Git nativo
+# dela (hPanel > Avançado > Git), só que agora aponta pra branch "deploy"
+# em vez do master, e sempre encontra o build mais recente pronto,
+# sem precisar de FTP.
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ["web/**", ".github/workflows/deploy.yml"]
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
-  build-and-deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,13 +40,13 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
-      - name: Deploy dist/ via FTP to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      # Publica o conteúdo de web/dist/ como um commit único (force_orphan)
+      # na raiz da branch "deploy" — é exatamente o que a Hostinger espera
+      # encontrar pra servir em public_html/.
+      - name: Publish dist/ to deploy branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: web/dist/
-          # Ajuste pro caminho real do domínio/subdomínio no seu hPanel
-          # (normalmente public_html/ pro domínio principal).
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: web/dist
+          publish_branch: deploy
+          force_orphan: true
