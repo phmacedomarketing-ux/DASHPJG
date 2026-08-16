@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Layout } from '../components/Layout'
 import { supabase } from '../lib/supabaseClient'
 import type { AdIntegration } from '../lib/integrationTypes'
@@ -42,7 +43,19 @@ export function Integrations() {
     setSubmitting(false)
 
     if (error) {
-      setError(error.message)
+      // supabase-js só entrega "Edge Function returned a non-2xx status
+      // code" por padrão — o corpo de verdade (nosso { error, detail })
+      // está em error.context, uma Response que precisa ser lida à parte.
+      let message = error.message
+      if (error instanceof FunctionsHttpError) {
+        try {
+          const body = await error.context.json()
+          message = body.detail ? `${body.error}: ${body.detail}` : (body.error ?? message)
+        } catch {
+          // corpo não veio como JSON — mantém a mensagem genérica
+        }
+      }
+      setError(message)
       return
     }
 
